@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KVL &amp; KCL circuit calculator</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ctext y='16' font-size='16'%3E⚡%3C/text%3E%3C/svg%3E">
+<style>
+:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#fff8f8;--card:#ffffff;--ink:#231416;--mut:#6e5256;--line:#f0d3d6;--acc:#d3202f;--c1:#d3202f;--c2:#1f2937;--c3:#ee7b30;--c4:#7c2d12;--c5:#6b7280;--c6:#db2777;--c7:#0f766e;--c8:#a16207;--ok:#15803d;--bad:#b91c1c;--soft:#fdecee}
+html{scroll-padding-top:calc(env(safe-area-inset-top,0px) + 64px);scroll-behavior:smooth;height:100%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--acc)}
+header{position:sticky;top:env(safe-area-inset-top,0px);z-index:11;background:var(--acc);color:#fff;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;justify-content:space-between;padding:10px 20px}
+.brand{font-weight:700;font-size:18px;color:#fff}
+nav a{color:#fff;opacity:.9;text-decoration:none;margin-left:16px;font-weight:600}
+nav a:hover,nav a:focus-visible{opacity:1;text-decoration:underline}
+nav a:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.w{max-width:980px;margin:0 auto;padding:0 18px}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.15;margin:.3em 0 .4em}
+h2{font-size:26px;margin:1.6em 0 .5em;border-left:5px solid var(--acc);padding-left:10px}
+h3{font-size:18px;margin:1.2em 0 .4em}
+p{max-width:75ch}
+.by{color:var(--mut);margin:0}
+.hero{padding:44px 0 8px}
+.btn,button{font:inherit;cursor:pointer;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:8px 14px;font-weight:600}
+.btn.p,button.p{background:var(--acc);border-color:var(--acc);color:#fff}
+a.btn{display:inline-block;text-decoration:none}
+button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0}
+.tabs button[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:#fff}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px}
+.panel[hidden]{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px;margin:12px 0}
+label{display:block;font-size:14px;font-weight:600;color:var(--mut)}
+input,select{width:100%;font:inherit;padding:8px 10px;margin-top:4px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 4px}
+.msg{padding:12px 14px;border-radius:8px;background:var(--soft);color:var(--mut)}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:16px 0}
+.rc{background:var(--soft);border-radius:10px;padding:10px 12px;border-left:4px solid var(--acc)}
+.rc span{display:block;font-size:13px;color:var(--mut)}
+.rc b{font-size:18px}
+.rc.ok{border-left-color:var(--ok)}.rc.bad{border-left-color:var(--bad)}
+.rc.k1{border-left-color:var(--c1)}.rc.k2{border-left-color:var(--c2)}.rc.k3{border-left-color:var(--c3)}
+svg{width:100%;height:auto;color:var(--ink);display:block}
+svg text{fill:var(--ink);font-size:13px}
+.wire{stroke:var(--ink);stroke-width:2.5;fill:none;stroke-linejoin:round}
+.wire.c1{stroke:var(--c1)}.wire.c2{stroke:var(--c2)}.wire.c3{stroke:var(--c3)}
+svg text.f1{fill:var(--c1)}svg text.f2{fill:var(--c2)}svg text.f3{fill:var(--c3)}
+.dia{border:1px solid var(--line);border-radius:10px;padding:8px;margin:8px 0;background:var(--bg)}
+.flow{stroke:var(--acc);stroke-width:3.5;stroke-dasharray:1 16;stroke-linecap:round;fill:none;animation:fl 1.1s linear infinite}
+.flow.rev{animation-direction:reverse}
+@keyframes fl{to{stroke-dashoffset:-17}}
+@media (prefers-reduced-motion:reduce){.flow{animation:none}}
+.bar{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--line);margin-top:6px}
+.b1,.d1{background:var(--c1)}.b2,.d2{background:var(--c2)}.b3,.d3{background:var(--c3)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;margin-top:6px}
+.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+details.step{border:1px solid var(--line);border-radius:10px;margin:8px 0;background:var(--bg)}
+details.step summary{padding:10px 14px;font-weight:700;cursor:pointer}
+details.step>div{padding:0 14px 10px}
+.f{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:6px 10px;border-radius:6px;margin:4px 0}
+.ans{font-weight:700;color:var(--acc);margin:4px 0}
+dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:8px 24px}
+dt{font-weight:700}dd{margin:0 0 8px;color:var(--mut)}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--soft);padding:1px 6px;border-radius:5px}
+table{border-collapse:collapse;width:100%;display:block;overflow-x:auto}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left}
+.wire.c4{stroke:var(--c4)}svg text.f4{fill:var(--c4)}.b4,.d4{background:var(--c4)}.rc.k4{border-left-color:var(--c4)}
+.wire.c5{stroke:var(--c5)}svg text.f5{fill:var(--c5)}.b5,.d5{background:var(--c5)}.rc.k5{border-left-color:var(--c5)}
+.wire.c6{stroke:var(--c6)}svg text.f6{fill:var(--c6)}.b6,.d6{background:var(--c6)}.rc.k6{border-left-color:var(--c6)}
+.wire.c7{stroke:var(--c7)}svg text.f7{fill:var(--c7)}.b7,.d7{background:var(--c7)}.rc.k7{border-left-color:var(--c7)}
+.wire.c8{stroke:var(--c8)}svg text.f8{fill:var(--c8)}.b8,.d8{background:var(--c8)}.rc.k8{border-left-color:var(--c8)}
+.rcell{position:relative}
+.rcell .x{position:absolute;top:-2px;right:0;padding:0 8px;line-height:1.5;font-size:16px;color:var(--mut)}
+.addrow{display:flex;align-items:center;gap:10px;margin:4px 0 8px;color:var(--mut)}
+.plus{width:44px;height:44px;border-radius:50%;padding:0;font-size:28px;line-height:1;display:inline-flex;align-items:center;justify-content:center;background:var(--acc);color:#fff;border-color:var(--acc)}
+.plus:disabled{opacity:.4;cursor:not-allowed}
+#cmp{margin-top:16px}
+.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:12px;margin-bottom:12px}
+.side .dia{margin:0}
+.side h3{margin:.2em 0 .3em;font-size:16px}
+.side svg text{font-size:15px}
+#cmp h3{margin-top:.2em}
+footer{margin:40px 0 24px;color:var(--mut)}
+</style></head><body>
+<header><div class="brand">⚡ KVL &amp; KCL Calculator</div>
+<nav><a href="#home">Home</a><a href="#circuits">Circuits</a><a href="#calculator">Calculator</a><a href="#explanation">Explanation</a></nav></header>
+<main class="w">
+<section id="home" class="hero">
+<p class="by">Created by <b>K. Eswith Chowdary</b> · CSE-D Section</p>
+<h1>KVL and KCL circuit calculator</h1>
+<p>Solve a series loop with Kirchhoff’s Voltage Law, a parallel node with Kirchhoff’s Current Law, or find a missing current at any node. Every answer comes with step-by-step working and a diagram that updates as you type.</p>
+<div class="row"><a class="btn p" href="#calculator">Open the calculator</a><a class="btn" href="#explanation">Read the explanation</a></div>
+</section>
+
+<section id="circuits">
+<h2>Basic circuits</h2>
+<p>These are the two circuit types the calculator solves. The moving dots show the direction of conventional current, from the positive terminal of the source around the circuit.</p>
+<h3>Series circuit (used for KCL)</h3>
+<div class="dia" id="bSer"></div>
+<p>The resistors are connected end to end in one loop. At each node between two resistors, KCL says the current coming in equals the current going out, so the same current I flows through all of them. The voltage drops add up to the source: <code>Vs = V1 + V2 + V3</code>.</p>
+<h3>Parallel circuit (used for KVL)</h3>
+<div class="dia" id="bPar"></div>
+<p>Each resistor is connected across the same two nodes, A and B. KVL around each loop (the source and one resistor) gives <code>V − Vk = 0</code>, so every branch has the same voltage V. The source current splits at node A: <code>Itotal = I1 + I2 + I3</code>.</p>
+</section>
+
+<section id="calculator">
+<h2>Calculator</h2>
+<div class="tabs" role="tablist">
+<button role="tab" id="t-kvl" aria-selected="true" aria-controls="p-kvl">KVL: parallel circuit</button>
+<button role="tab" id="t-kcl" aria-selected="false" aria-controls="p-kcl">KCL: series circuit</button>
+<button role="tab" id="t-nod" aria-selected="false" aria-controls="p-nod">KCL: missing current</button>
+</div>
+
+<div class="panel" id="p-kvl" role="tabpanel">
+<p>One voltage source is connected across resistors in parallel. KVL applied to each loop (the source and one resistor) shows that every branch has the same voltage. Press <b>+</b> to add more resistors (up to 8). Values you enter here are copied to the other tab and compared below. Leave a resistor box empty to ignore it.</p>
+<div class="grid">
+<label>Source voltage Vs (V)<input id="kv" type="number" step="any" inputmode="decimal"></label>
+<label>Resistance unit<select id="kvu"><option value="1">Ω</option><option value="1000">kΩ</option><option value="1000000">MΩ</option></select></label>
+</div>
+<div class="grid" id="kvR"></div>
+<div class="addrow"><button class="plus" id="kvAdd" aria-label="Add a resistor" title="Add a resistor">+</button><span id="kvCnt"></span></div>
+<div class="row"><button class="p" id="kvEx">Load example</button><button id="kvRe">Reset</button></div>
+<div id="kvOut"></div>
+</div>
+
+<div class="panel" id="p-kcl" role="tabpanel" hidden>
+<p>One voltage source drives resistors connected one after another. KCL applied at each node between two resistors shows that the same current flows through all of them. Press <b>+</b> to add more resistors (up to 8). Values you enter here are copied to the other tab and compared below. Leave a resistor box empty to ignore it.</p>
+<div class="grid">
+<label>Source voltage V (V)<input id="cv" type="number" step="any" inputmode="decimal"></label>
+<label>Resistance unit<select id="cvu"><option value="1">Ω</option><option value="1000">kΩ</option><option value="1000000">MΩ</option></select></label>
+</div>
+<div class="grid" id="cvR"></div>
+<div class="addrow"><button class="plus" id="kcAdd" aria-label="Add a resistor" title="Add a resistor">+</button><span id="kcCnt"></span></div>
+<div class="row"><button class="p" id="kcEx">Load example</button><button id="kcRe">Reset</button></div>
+<div id="kcOut"></div>
+</div>
+
+<div class="panel" id="p-nod" role="tabpanel" hidden>
+<p>A node has up to four wires. Enter the currents you know and say whether each one enters or leaves the node. <b>Leave exactly one current empty</b> and the calculator finds it.</p>
+<div class="grid" id="nodGrid"></div>
+<div class="row"><button class="p" id="ndEx">Load example</button><button id="ndRe">Reset</button></div>
+<div id="ndOut"></div>
+</div>
+<div class="panel" id="cmp">
+<h3>Compare: parallel circuit (KVL tab) and series circuit (KCL tab)</h3>
+<p>The source voltage, unit and resistors you enter in either tab are copied to the other tab, so both circuits use exactly the same values. Both circuits are drawn side by side below, then compared and verified.</p>
+<div id="cmpOut"></div>
+</div>
+</section>
+
+<section id="explanation">
+<h2>Explanation</h2>
+<h3>Definitions</h3>
+<dl>
+<div><dt>Node</dt><dd>A point where two or more circuit elements join.</dd></div>
+<div><dt>Branch</dt><dd>One path between two nodes that holds a single element or a series chain.</dd></div>
+<div><dt>Loop</dt><dd>Any closed path that starts and ends at the same node without passing a node twice.</dd></div>
+<div><dt>Voltage drop</dt><dd>The voltage lost across a resistor as current passes through it: V = I × R.</dd></div>
+<div><dt>Kirchhoff’s Voltage Law (KVL)</dt><dd>The algebraic sum of all voltages around any closed loop is zero. It follows from conservation of energy.</dd></div>
+<div><dt>Kirchhoff’s Current Law (KCL)</dt><dd>The total current entering a node equals the total current leaving it. It follows from conservation of charge.</dd></div>
+<div><dt>Series resistors</dt><dd>Connected in one path, so they share one current and their resistances add.</dd></div>
+<div><dt>Parallel resistors</dt><dd>Connected across the same two nodes, so they share one voltage and their conductances (1/R) add.</dd></div>
+</dl>
+<h3>Formulas used</h3>
+<p><b>KVL loop:</b> <code>Vs − V1 − V2 − V3 = 0</code>, so <code>Vs = V1 + V2 + V3</code></p>
+<p><b>Series:</b> <code>Rt = R1 + R2 + R3</code>, <code>I = Vs ÷ Rt</code>, <code>Vk = I × Rk</code></p>
+<p><b>KCL node:</b> <code>ΣIin = ΣIout</code></p>
+<p><b>Parallel:</b> <code>Ik = V ÷ Rk</code>, <code>1/Req = 1/R1 + 1/R2 + 1/R3</code>, <code>Itotal = V ÷ Req</code></p>
+<p><b>Power:</b> <code>P = V × I = I²R</code>. The power the source supplies equals the power the resistors use as heat.</p>
+<p>Both laws hold in both circuits. In this calculator the KVL tab applies KVL to the loops of the parallel circuit, and the KCL tab applies KCL at the nodes of the series circuit. The comparison section also checks the other law in each circuit.</p>
+<h3>Sign convention used here</h3>
+<p>Conventional current leaves the positive (long plate) terminal of the source. Going around a loop in that direction, the source is a rise in voltage and each resistor is a drop. In the node solver, a current marked “enters” counts on the left side of KCL and one marked “leaves” counts on the right side. If the answer for the missing current comes out negative, it simply flows the other way, and the calculator tells you which way.</p>
+<h3>How to use</h3>
+<p>Pick a tab, fill in the values, and the results, diagram and working appear at once. Press “Load example” to see a sample, then change the numbers. Open or close any step to read the working. Press the + button to add more resistors (up to 8) and × to remove one. Values you enter in the KVL or KCL tab are copied to the other tab, and the comparison below the tabs checks that both circuits agree.</p>
+<h3>Symbols and units</h3>
+<table><thead><tr><th>Symbol</th><th>Meaning</th><th>Unit</th></tr></thead><tbody>
+<tr><td>Vs, V</td><td>Source voltage</td><td>volt (V)</td></tr>
+<tr><td>R1, R2, R3</td><td>Resistances</td><td>ohm (Ω)</td></tr>
+<tr><td>Rt, Req</td><td>Total series and equivalent parallel resistance</td><td>ohm (Ω)</td></tr>
+<tr><td>I, Ik</td><td>Current, branch current</td><td>ampere (A)</td></tr>
+<tr><td>V1, V2, V3</td><td>Voltage drops across the resistors</td><td>volt (V)</td></tr>
+<tr><td>P</td><td>Power</td><td>watt (W)</td></tr>
+</tbody></table>
+</section>
+<footer>Prepared by <b>K. Eswith Chowdary</b> · CSE-D Section</footer>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+const num=id=>{const s=$(id).value.trim();return s===''?NaN:Number(s)};
+const n=x=>String(+Number(x).toPrecision(4));
+const small=(x,ref)=>Math.abs(x)<=1e-9*Math.max(1,Math.abs(ref));
+function si(x,u){
+  if(!isFinite(x))return '–';
+  if(x===0)return '0 '+u;
+  const a=Math.abs(x),p=[[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ']];
+  let q=p[4];
+  for(const e of p){if(a>=e[0]*0.9995){q=e;break}}
+  return +(x/q[0]).toPrecision(4)+' '+q[1]+u;
+}
+const msg=t=>`<p class="msg">${t}</p>`;
+const card=(l,v,c='')=>`<div class="rc ${c}"><span>${l}</span><b>${v}</b></div>`;
+const step=(t,f,s,a)=>`<details class="step" open><summary>${t}</summary><div><p class="f">${f}</p><p>${s}</p><p class="ans">${a}</p></div></details>`;
+const sum=a=>a.reduce((x,y)=>x+y,0);
+const bar=(items,tot,u)=>tot===0?'':`<div class="bar">${items.map(([l,v,i])=>`<span class="b${i}" style="width:${Math.abs(v/tot)*100}%" title="${l}"></span>`).join('')}</div><div class="leg">${items.map(([l,v,i])=>`<span><i class="d${i}"></i>${l} = ${si(v,u)}</span>`).join('')}</div>`;
+const marker=id=>`<defs><marker id="${id}" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0,0L8,4L0,8z" fill="currentColor"/></marker></defs>`;
+const zigH=(x,y)=>{let p=`${x},${y} ${x+10},${y}`;for(let i=0;i<6;i++)p+=` ${x+15+i*10},${y+(i%2?10:-10)}`;return p+` ${x+70},${y} ${x+80},${y}`};
+const zigV=(x,y)=>{let p=`${x},${y} ${x},${y+10}`;for(let i=0;i<6;i++)p+=` ${x+(i%2?10:-10)},${y+15+i*10}`;return p+` ${x},${y+70} ${x},${y+80}`};
+const battery=V=>`<line class="wire" x1="45" y1="105" x2="75" y2="105"/><line class="wire" x1="52" y1="120" x2="68" y2="120"/><text x="80" y="102">+</text><text x="80" y="138">Vs = ${si(V,'V')}</text>`;
+const MAXR=8,st={kr:['','',''],get cr(){return this.kr},set cr(a){this.kr=a}},G={kr:['kvR','kvCnt','kvAdd'],cr:['cvR','kcCnt','kcAdd']};
+function readR(key,m){const rs=[];st[key].forEach((s,i)=>{if(s.trim()!==''&&!isNaN(Number(s)))rs.push([Number(s)*m,i])});return rs}
+function drawR(key,gid,cnt,add){
+  $(gid).innerHTML=st[key].map((v,i)=>`<div class="rcell"><label>R${i+1}<input data-i="${i}" type="number" step="any" min="0" inputmode="decimal" value="${v}"></label>${i>1?`<button class="x" data-i="${i}" aria-label="Remove R${i+1}" title="Remove R${i+1}">×</button>`:''}</div>`).join('');
+  $(cnt).textContent=st[key].length+' resistors (max '+MAXR+')';
+  $(add).disabled=st[key].length>=MAXR;
+}
+function refresh(skip){for(const k in G)if(k!==skip)drawR(k,...G[k]);kvl();kcl();cmp()}
+function setupR(key){
+  const [gid,cnt,add]=G[key],g=$(gid);
+  g.addEventListener('input',e=>{const i=e.target.dataset.i;if(i!==undefined){st[key][i]=e.target.value;refresh(key)}});
+  g.addEventListener('click',e=>{const b=e.target.closest('.x');if(b){st[key].splice(+b.dataset.i,1);refresh()}});
+  $(add).onclick=()=>{if(st[key].length<MAXR){st[key].push('');refresh();const q=g.querySelectorAll('input');q[q.length-1].focus()}};
+}
+
+/* ---------- KVL ---------- */
+function kvlSvg(rs,drops,I,V,mid='a1'){
+  const k=rs.length,t=k<=4?k:Math.ceil(k/2),b=k-t;
+  const pos=j=>{const top=j<t,col=top?j:j-t;return [top?60+520*(col+1)/(t+1):60+520*(b-col)/(b+1),top?40:190]};
+  let s=`<svg viewBox="0 0 640 250" role="img" aria-label="Series loop diagram">${marker(mid)}<polyline class="wire" points="60,105 60,40 580,40 580,190 60,190 60,120"/><polyline class="flow${I<0?' rev':''}" points="60,105 60,40 580,40 580,190 60,190 60,120"/>${battery(V)}`;
+  rs.forEach(([r,i],j)=>{
+    const [cx,y]=pos(j),c=i+1;
+    s+=`<polyline class="wire c${c}" points="${zigH(cx-40,y)}"/><text x="${cx}" y="${y-22}" text-anchor="middle">R${c} = ${si(r,'Ω')}</text><text class="f${c}" x="${cx}" y="${y+36}" text-anchor="middle">V${c} = ${si(drops[j],'V')}</text>`;
+  });
+  for(let j=0;j<k-1;j++){
+    const [x1,y1]=pos(j),[x2,y2]=pos(j+1);
+    let nx=580,ny=160,tx=570,ty=164,an='end';
+    if(y1===y2){ny=y1;nx=y1===40?(x1+x2)/2:(x1+x2)/2;tx=nx;ty=y1===40?y1+20:y1-12;an='middle'}
+    s+=`<circle cx="${nx}" cy="${ny}" r="4.5" fill="currentColor"/><text x="${tx}" y="${ty}" text-anchor="${an}">N${j+1}</text>`;
+  }
+  return s+`<line class="wire" x1="580" y1="${I>=0?100:130}" x2="580" y2="${I>=0?130:100}" marker-end="url(#${mid})"/><text x="320" y="122" text-anchor="middle">I = ${si(I,'A')}</text></svg>`;
+}
+function kvl(){
+  const out=$('kvOut'),V=num('kv'),m=+$('kvu').value,rs=readR('kr',m);
+  if(isNaN(V)||!rs.length){out.innerHTML=msg('Enter the source voltage and at least one resistance to see the results.');return}
+  if(rs.some(a=>a[0]<=0)){out.innerHTML=msg('Every resistance must be greater than zero.');return}
+  const Rv=rs.map(a=>a[0]),G=sum(Rv.map(r=>1/r)),Req=1/G,cur=Rv.map(r=>V/r),It=V/Req,P=V*It;
+  const loops=Rv.map((r,j)=>V-cur[j]*r),ok=loops.every(x=>small(x,V));
+  const nm=rs.map(a=>'R'+(a[1]+1)),im=rs.map(a=>'I'+(a[1]+1)),vn=rs.map(a=>'V'+(a[1]+1));
+  let h=`<div class="res">${card('Voltage across every branch',si(V,'V'))}${card('Equivalent resistance Req',si(Req,'Ω'))}${card('Total current Itotal',si(It,'A'))}`;
+  rs.forEach((a,j)=>{h+=card(im[j]+' through '+nm[j],si(cur[j],'A'),'k'+(a[1]+1))});
+  h+=`${card('Source power P',si(P,'W'))}${card('KVL check (every loop)',ok?'✔ equals 0':'≠ 0',ok?'ok':'bad')}</div>`;
+  h+=`<div class="dia">${kclSvg(rs,cur,V,It)}${bar(rs.map((a,j)=>[im[j],cur[j],a[1]+1]),It,'A')}<p class="by">Every branch sits across the same source, so every loop gives the same voltage. The bar shows the total current splitting between the branches.</p></div>`;
+  h+=step('Step 1: apply KVL to each loop',`Loop k: V − Vk = 0, so Vk = V`,`Each loop goes through the source and one resistor, so the voltage across ${nm.join(', ')} is ${n(V)} V.`,`${vn.join(' = ')} = ${si(V,'V')}`);
+  h+=step('Step 2: current in each branch',`Ik = Vk ÷ Rk`,rs.map((a,j)=>`${im[j]} = ${n(V)} ÷ ${n(Rv[j])} = ${n(cur[j])} A`).join('<br>'),im.map((v,j)=>`${v} = ${si(cur[j],'A')}`).join(', '));
+  h+=step('Step 3: equivalent resistance and total current',`1/Req = ${nm.map(x=>'1/'+x).join(' + ')}<br>Itotal = V ÷ Req`,`1/Req = ${Rv.map(r=>'1/'+n(r)).join(' + ')} = ${n(G)} S<br>Req = ${n(Req)} Ω, so Itotal = ${n(V)} ÷ ${n(Req)} = ${n(It)} A`,`Req = ${si(Req,'Ω')}, Itotal = ${si(It,'A')}`);
+  h+=step('Step 4: check KVL on every loop',`V − Ik × Rk = 0`,rs.map((a,j)=>`Loop with ${nm[j]}: ${n(V)} − ${n(cur[j])} × ${n(Rv[j])} = ${small(loops[j],V)?0:n(loops[j])} V`).join('<br>'),ok?'Every loop adds up to zero. KVL holds.':'A loop does not add up to zero, so recheck the values.');
+  h+=step('Step 5: power',`P = V × Itotal = ΣV²/R`,`P = ${n(V)} × ${n(It)} = ${n(P)} W. Added up from the resistors: ${n(sum(Rv.map(r=>V*V/r)))} W.`,`P = ${si(P,'W')}`);
+  out.innerHTML=h;
+}
+
+/* ---------- KCL parallel ---------- */
+function kclSvg(rs,cur,V,It,mid='a2'){
+  const k=rs.length,xs=rs.map((_,j)=>60+500*(j+1)/(k+1)),xl=xs[k-1],sh=k>3,rv=It<0?' rev':'';
+  let s=`<svg viewBox="0 0 640 232" role="img" aria-label="Parallel circuit diagram">${marker(mid)}<polyline class="wire" points="60,105 60,40 ${xl},40"/><polyline class="wire" points="60,120 60,190 ${xl},190"/><polyline class="flow${rv}" points="60,105 60,40 ${xl},40"/><polyline class="flow${rv}" points="${xl},190 60,190 60,120"/>${battery(V)}`;
+  rs.forEach(([r,i],j)=>{
+    const x=xs[j],c=i+1,lr=sh?`R${c}`:`R${c} = ${si(r,'Ω')}`,li=sh?`I${c}`:`I${c} = ${si(cur[j],'A')}`;
+    s+=`<polyline class="wire" points="${x},40 ${x},75"/><polyline class="wire c${c}" points="${zigV(x,75)}"/><polyline class="wire" points="${x},155 ${x},190"/><line class="flow${rv}" x1="${x}" y1="40" x2="${x}" y2="75"/><line class="flow${rv}" x1="${x}" y1="155" x2="${x}" y2="190"/><line class="wire" x1="${x}" y1="46" x2="${x}" y2="62" marker-end="url(#${mid})"/><circle cx="${x}" cy="40" r="4" fill="currentColor"/><circle cx="${x}" cy="190" r="4" fill="currentColor"/><text x="${x+14}" y="112">${lr}</text><text class="f${c}" x="${x+14}" y="130">${li}</text>`;
+  });
+  s+=`<line class="wire" x1="${(60+xs[0])/2-10}" y1="40" x2="${(60+xs[0])/2+10}" y2="40" marker-end="url(#${mid})"/><text x="${(60+xs[0])/2}" y="26" text-anchor="middle">I total = ${si(It,'A')}</text></svg>`;
+  return s;
+}
+function kcl(){
+  const out=$('kcOut'),V=num('cv'),m=+$('cvu').value,rs=readR('cr',m);
+  if(isNaN(V)||!rs.length){out.innerHTML=msg('Enter the source voltage and at least one resistance to see the results.');return}
+  if(rs.some(a=>a[0]<=0)){out.innerHTML=msg('Every resistance must be greater than zero.');return}
+  const Rv=rs.map(a=>a[0]),Rt=sum(Rv),I=V/Rt,drops=Rv.map(r=>I*r),P=V*I,thr=drops.map((d,j)=>d/Rv[j]);
+  const nm=rs.map(a=>'R'+(a[1]+1)),vn=rs.map(a=>'V'+(a[1]+1)),nd=[];
+  for(let j=0;j<rs.length-1;j++)nd.push(j);
+  const ok=nd.every(j=>near(thr[j],thr[j+1]));
+  let h=`<div class="res">${card('Total resistance Rt',si(Rt,'Ω'))}${card('Current I (same everywhere)',si(I,'A'))}`;
+  rs.forEach((a,j)=>{h+=card(vn[j]+' across '+nm[j],si(drops[j],'V'),'k'+(a[1]+1))});
+  h+=`${card('Source power P',si(P,'W'))}${card('KCL check (every node)',ok?'✔ in = out':'not equal',ok?'ok':'bad')}</div>`;
+  h+=`<div class="dia">${kvlSvg(rs,drops,I,V)}${bar(rs.map((a,j)=>[vn[j],drops[j],a[1]+1]),V,'V')}<p class="by">The dots N1, N2 and so on are the nodes between resistors. At each node the current coming in equals the current going out. The bar shows the source voltage shared out as drops across the resistors.</p></div>`;
+  h+=step('Step 1: total resistance',`Rt = ${nm.join(' + ')}`,`Rt = ${Rv.map(n).join(' + ')} = ${n(Rt)} Ω`,`Rt = ${si(Rt,'Ω')}`);
+  h+=step('Step 2: current from the source',`I = V ÷ Rt`,`I = ${n(V)} ÷ ${n(Rt)} = ${n(I)} A`,`I = ${si(I,'A')}`);
+  h+=nd.length?step('Step 3: apply KCL at each node between resistors',`Σ I(in) = Σ I(out)`,nd.map(j=>`Node N${j+1} (between ${nm[j]} and ${nm[j+1]}): in = ${n(thr[j])} A, out = ${n(thr[j+1])} A`).join('<br>'),ok?'Current in equals current out at every node, so the same current flows through every resistor. KCL holds.':'The currents differ at a node, so recheck the values.'):step('Step 3: apply KCL at the node',`Σ I(in) = Σ I(out)`,`With one resistor there is no node between resistors. The current leaving the source, ${n(I)} A, is the current entering the resistor.`,'KCL holds.');
+  h+=step('Step 4: voltage drop across each resistor',`Vk = I × Rk`,rs.map((a,j)=>`${vn[j]} = ${n(I)} × ${n(Rv[j])} = ${n(drops[j])} V`).join('<br>'),vn.map((v,j)=>`${v} = ${si(drops[j],'V')}`).join(', '));
+  h+=step('Step 5: power',`P = V × I = ΣI²R`,`P = ${n(V)} × ${n(I)} = ${n(P)} W. Added up from the resistors: ${n(sum(Rv.map(r=>I*I*r)))} W.`,`P = ${si(P,'W')}`);
+  out.innerHTML=h;
+}
+
+/* ---------- KCL missing current ---------- */
+const nodGrid=$('nodGrid');
+for(let i=1;i<=4;i++)nodGrid.insertAdjacentHTML('beforeend',`<div><label>Current I${i} (A)<input id="ni${i}" type="number" step="any" inputmode="decimal"></label><label>Direction<select id="nd${i}"><option value="in">Enters node</option><option value="out"${i%2===0?' selected':''}>Leaves node</option></select></label></div>`);
+function nodeSvg(rows){
+  const P=[[90,50],[90,165],[550,50],[550,165]],C=[320,108];
+  let s=`<svg viewBox="0 0 640 220" role="img" aria-label="Node diagram">${marker('a3')}`;
+  rows.forEach((r,i)=>{
+    const [x,y]=P[i],ex=C[0]-x,ey=C[1]-y,a=[x+.45*ex,y+.45*ey],b=[x+.55*ex,y+.55*ey];
+    s+=`<line class="wire" x1="${x}" y1="${y}" x2="${C[0]}" y2="${C[1]}"/>`;
+    if(r.dir){const f=r.dir==='in';s+=`<line class="wire" x1="${f?a[0]:b[0]}" y1="${f?a[1]:b[1]}" x2="${f?b[0]:a[0]}" y2="${f?b[1]:a[1]}" marker-end="url(#a3)"/>`}
+    s+=`<text x="${x}" y="${y+(i<2?(i===0?-12:24):(i===2?-12:24))}" text-anchor="middle" ${r.unk?'class="f1"':''}>${r.txt}</text>`;
+  });
+  return s+`<circle cx="${C[0]}" cy="${C[1]}" r="8" fill="currentColor"/></svg>`;
+}
+function nod(){
+  const out=$('ndOut'),rows=[1,2,3,4].map(i=>({i,v:num('ni'+i),d:$('nd'+i).value}));
+  const blank=rows.filter(r=>isNaN(r.v)),known=rows.filter(r=>!isNaN(r.v));
+  if(blank.length!==1||!known.length){
+    out.innerHTML=msg('Fill in at least one current and leave exactly one current empty. That is the one the calculator will find.');
+    if(blank.length===0)out.innerHTML=msg('All four currents are filled in. Leave exactly one empty so the calculator can find it.');
+    return;
+  }
+  const u=blank[0],kin=known.filter(r=>r.d==='in'),kout=known.filter(r=>r.d==='out');
+  const sIn=sum(kin.map(r=>r.v)),sOut=sum(kout.map(r=>r.v));
+  const xs=u.d==='out'?sIn-sOut:sOut-sIn,flip=xs<0,mag=Math.abs(xs);
+  const fd=flip?(u.d==='out'?'in':'out'):u.d,dtxt=fd==='in'?'enters':'leaves';
+  const names=a=>a.length?a.map(r=>'I'+r.i).join(' + '):'0',vals=a=>a.length?a.map(r=>n(r.v)).join(' + '):'0';
+  const tin=sIn+(fd==='in'?mag:0),tout=sOut+(fd==='out'?mag:0),ok=small(tin-tout,tin);
+  const rowsS=rows.map(r=>r===u?{dir:fd,txt:`I${r.i} = ${si(mag,'A')} (${fd==='in'?'enters':'leaves'})`,unk:1}:{dir:r.d,txt:`I${r.i} = ${si(r.v,'A')} (${r.d==='in'?'enters':'leaves'})`});
+  let h=`<div class="res">${card('Missing current I'+u.i,si(mag,'A'),'k1')}${card('Direction at the node','It '+dtxt+' the node')}${card('Total entering',si(tin,'A'))}${card('Total leaving',si(tout,'A'))}${card('KCL check',ok?'✔ in = out':'not equal',ok?'ok':'bad')}</div>`;
+  h+=`<div class="dia">${nodeSvg(rowsS)}<p class="by">Arrows show the direction of each current. The missing current is shown in colour.</p></div>`;
+  h+=step('Step 1: write KCL for the node',`ΣIin = ΣIout`,'The currents entering the node must equal the currents leaving it.',`I${u.i} is the unknown, assumed to ${u.d==='out'?'leave':'enter'} the node.`);
+  h+=step('Step 2: add the known currents',`Known entering = ${names(kin)}<br>Known leaving = ${names(kout)}`,`Entering: ${vals(kin)} = ${n(sIn)} A<br>Leaving: ${vals(kout)} = ${n(sOut)} A`,`Entering = ${si(sIn,'A')}, Leaving = ${si(sOut,'A')}`);
+  h+=step('Step 3: solve for the unknown',u.d==='out'?`I${u.i} = ΣIin − ΣIout(known)`:`I${u.i} = ΣIout(known) − ΣIin`,u.d==='out'?`I${u.i} = ${n(sIn)} − ${n(sOut)} = ${n(xs)} A`:`I${u.i} = ${n(sOut)} − ${n(sIn)} = ${n(xs)} A`,flip?`The result is negative, so I${u.i} really ${dtxt} the node with magnitude ${si(mag,'A')}.`:`I${u.i} = ${si(mag,'A')}, and it ${dtxt} the node.`);
+  h+=step('Step 4: verify',`Total entering = Total leaving`,`${n(tin)} A = ${n(tout)} A`,ok?'KCL is satisfied.':'The sides differ, so recheck the values.');
+  out.innerHTML=h;
+}
+
+/* ---------- compare series and parallel ---------- */
+const near=(a,b)=>a===b||Math.abs(a-b)<=1e-9*Math.max(Math.abs(a),Math.abs(b));
+const lte=(a,b)=>a<=b||near(a,b);
+function cmp(){
+  const out=$('cmpOut'),V=num('kv'),m=+$('kvu').value,rs=readR('kr',m);
+  if(isNaN(V)||!rs.length){out.innerHTML=msg('Enter a source voltage and at least one resistance. The same values are used for both circuits.');return}
+  if(rs.some(a=>a[0]<=0)){out.innerHTML=msg('Every resistance must be greater than zero.');return}
+  const R=rs.map(a=>a[0]),k=R.length,Rt=sum(R),Req=1/sum(R.map(r=>1/r));
+  const Is=V/Rt,Vd=R.map(r=>Is*r),Ip=R.map(r=>V/r),It=V/Req,Ps=V*Is,Pp=V*It;
+  const row=(a,b,c)=>`<tr><td>${a}</td><td>${b}</td><td>${c}</td></tr>`;
+  let h=`<div class="side"><div class="dia"><h3>KVL tab: parallel circuit</h3>${kclSvg(rs,Ip,V,It,'c2')}<p class="by">KVL on each loop: V − Vk = 0, so every branch has the voltage V.</p></div><div class="dia"><h3>KCL tab: series circuit</h3>${kvlSvg(rs,Vd,Is,V,'c1')}<p class="by">KCL at each node: current in = current out, so one current I flows through every resistor.</p></div></div><table><thead><tr><th>Quantity</th><th>Parallel circuit (KVL)</th><th>Series circuit (KCL)</th></tr></thead><tbody>${row('Source voltage',si(V,'V'),si(V,'V'))}${row('Equivalent resistance',si(Req,'Ω'),si(Rt,'Ω'))}${row('Total current',si(It,'A'),si(Is,'A'))}${row('Total power',si(Pp,'W'),si(Ps,'W'))}</tbody></table>`;
+  h+=`<h3>Each resistor</h3><table><thead><tr><th>Resistor</th><th>Parallel: voltage</th><th>Parallel: current</th><th>Series: voltage</th><th>Series: current</th></tr></thead><tbody>${rs.map((a,j)=>`<tr><td>R${a[1]+1} = ${si(R[j],'Ω')}</td><td>${si(V,'V')}</td><td>${si(Ip[j],'A')}</td><td>${si(Vd[j],'V')}</td><td>${si(Is,'A')}</td></tr>`).join('')}</tbody></table>`;
+  const psum=sum(R.map(r=>Is*Is*r)),qsum=sum(R.map(r=>V*V/r)),big=Math.max(...R),sml=Math.min(...R);
+  const ch=[
+    ['KVL on every loop of the parallel circuit: V − I×R = 0',si(V,'V'),si(Ip[0]*R[0],'V'),Ip.every((c,j)=>near(c*R[j],V))],
+    ['KCL at every node of the series circuit: current in equals current out',si(Is,'A'),si(Vd[k-1]/R[k-1],'A'),Vd.every((d,j)=>near(d/R[j],Is))],
+    ['KVL around the series loop: sum of the drops equals Vs',si(sum(Vd),'V'),si(V,'V'),near(sum(Vd),V)],
+    ['KCL at the top node of the parallel circuit: branch currents add up to the total',si(sum(Ip),'A'),si(It,'A'),near(sum(Ip),It)],
+    ['Series total resistance is at least the largest resistor',si(Rt,'Ω'),'≥ '+si(big,'Ω'),lte(big,Rt)],
+    ['Parallel equivalent resistance is at most the smallest resistor',si(Req,'Ω'),'≤ '+si(sml,'Ω'),lte(Req,sml)],
+    ['Rt ÷ Req is at least n² (n = number of resistors)',n(Rt/Req),'≥ '+k*k,lte(k*k,Rt/Req)],
+    ['Series power: V × I equals the sum of I²R',si(Ps,'W'),si(psum,'W'),near(Ps,psum)],
+    ['Parallel power: V × Itotal equals the sum of V²/R',si(Pp,'W'),si(qsum,'W'),near(Pp,qsum)],
+    ['Same source and resistors: parallel power is at least series power',si(Pp,'W'),'≥ '+si(Ps,'W'),lte(Ps,Pp)]
+  ];
+  const ok=ch.every(c=>c[3]);
+  h+=`<h3>Verification</h3><table><thead><tr><th>Check</th><th>Left side</th><th>Right side</th><th>Result</th></tr></thead><tbody>${ch.map(c=>`<tr><td>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td><td style="color:var(--${c[3]?'ok':'bad'});font-weight:700">${c[3]?'✔ Verified':'✘ Not equal'}</td></tr>`).join('')}</tbody></table><p class="msg">${ok?'All checks passed. The series and parallel results agree with Kirchhoff’s laws for the same source and resistors.':'Some checks failed, so recheck the values you entered.'}</p>`;
+  out.innerHTML=h;
+}
+
+/* ---------- basic circuits ---------- */
+function basicSeries(){
+  let s=`<svg viewBox="0 0 640 232" role="img" aria-label="Basic series circuit">${marker('b1')}<polyline points="60,105 60,40 580,40 580,190 60,190 60,120" class="wire"/><polyline points="60,105 60,40 580,40 580,190 60,190 60,120" class="flow"/><line class="wire" x1="45" y1="105" x2="75" y2="105"/><line class="wire" x1="52" y1="120" x2="68" y2="120"/><text x="80" y="102">+</text><text x="80" y="138">Vs</text>`;
+  [190,320,450].forEach((cx,j)=>{const c=j+1;s+=`<polyline class="wire c${c}" points="${zigH(cx-40,40)}"/><text x="${cx}" y="18" text-anchor="middle">R${c} (Ω)</text><text class="f${c}" x="${cx}" y="76" text-anchor="middle">V${c}</text>`});
+  return s+`<line class="wire" x1="330" y1="190" x2="300" y2="190" marker-end="url(#b1)"/><text x="315" y="214" text-anchor="middle">Same current I flows around the whole loop</text></svg>`;
+}
+function basicParallel(){
+  const xs=[185,310,435];
+  let s=`<svg viewBox="0 0 640 232" role="img" aria-label="Basic parallel circuit">${marker('b2')}<polyline points="60,105 60,40 435,40" class="wire"/><polyline points="60,120 60,190 435,190" class="wire"/><polyline points="60,105 60,40 435,40" class="flow"/><polyline points="435,190 60,190 60,120" class="flow"/><line class="wire" x1="45" y1="105" x2="75" y2="105"/><line class="wire" x1="52" y1="120" x2="68" y2="120"/><text x="80" y="102">+</text><text x="80" y="138">V</text>`;
+  xs.forEach((x,j)=>{const c=j+1;s+=`<line class="wire" x1="${x}" y1="40" x2="${x}" y2="75"/><polyline class="wire c${c}" points="${zigV(x,75)}"/><line class="wire" x1="${x}" y1="155" x2="${x}" y2="190"/><line class="flow" x1="${x}" y1="40" x2="${x}" y2="75"/><line class="flow" x1="${x}" y1="155" x2="${x}" y2="190"/><line class="wire" x1="${x}" y1="46" x2="${x}" y2="62" marker-end="url(#b2)"/><circle cx="${x}" cy="40" r="4" fill="currentColor"/><circle cx="${x}" cy="190" r="4" fill="currentColor"/><text x="${x+16}" y="112">R${c} (Ω)</text><text class="f${c}" x="${x+16}" y="130">I${c}</text>`});
+  return s+`<line class="wire" x1="112" y1="40" x2="132" y2="40" marker-end="url(#b2)"/><text x="122" y="26" text-anchor="middle">I total</text><text x="450" y="34">Node A</text><text x="450" y="184">Node B</text><text x="315" y="214" text-anchor="middle">Same voltage V across every branch</text></svg>`;
+}
+$('bSer').innerHTML=basicSeries();$('bPar').innerHTML=basicParallel();
+
+/* ---------- wiring ---------- */
+const set=(o)=>Object.entries(o).forEach(([k,v])=>{$(k).value=v});
+function bind(sel,fn){document.querySelectorAll(sel).forEach(e=>{e.addEventListener('input',fn);e.addEventListener('change',fn)})}
+bind('#p-nod input,#p-nod select',nod);
+[['kv','cv'],['kvu','cvu']].forEach(([a,b])=>[[a,b],[b,a]].forEach(([s,d])=>['input','change'].forEach(ev=>$(s).addEventListener(ev,()=>{$(d).value=$(s).value;refresh()}))));
+setupR('kr');setupR('cr');
+const ex=()=>{set({kv:12,cv:12,kvu:1,cvu:1});st.kr=['100','220','330'];refresh()};
+const rst=()=>{set({kv:'',cv:'',kvu:1,cvu:1});st.kr=['','',''];refresh()};
+$('kvEx').onclick=$('kcEx').onclick=ex;$('kvRe').onclick=$('kcRe').onclick=rst;
+$('ndEx').onclick=()=>{set({ni1:5,nd1:'in',ni2:2,nd2:'out',ni3:1,nd3:'in',ni4:'',nd4:'out'});nod()};
+$('ndRe').onclick=()=>{set({ni1:'',ni2:'',ni3:'',ni4:'',nd1:'in',nd2:'out',nd3:'in',nd4:'out'});nod()};
+const tabs=[['kvl','t-kvl'],['kcl','t-kcl'],['nod','t-nod']];
+tabs.forEach(([p,t])=>{$(t).onclick=()=>tabs.forEach(([p2,t2])=>{const on=p2===p;$(t2).setAttribute('aria-selected',on);$('p-'+p2).hidden=!on})});
+refresh();nod();
+</script>
+</body></html>
